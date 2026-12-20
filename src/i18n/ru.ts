@@ -2529,4 +2529,6 @@ export const RU: Record<string, string> = {
   'Pictures: {#}': 'Картинки: {}',
   'Warnings: {#}': 'Предупреждения: {}',
   'Your earlier work is kept in the History window': 'Ваша прежняя работа сохранена в окне «История»',
+  'Select the atlas and its page images; add a Spine JSON or SKEL to cut along mesh outlines.':
+    'Выберите атлас и изображения его страниц; добавьте JSON или SKEL Spine для обрезки по контурам мешей.',
 };

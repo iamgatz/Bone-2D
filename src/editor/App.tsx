@@ -176,7 +176,12 @@ function TopBar() {
             <MenuItem icon={FolderOpen} close={close} onClick={() => openSpineImport(true)}>
               Import Spine or DragonBones data as a new skeleton…
             </MenuItem>
-            <MenuItem icon={FolderOpen} close={close} onClick={() => openAtlasUnpack()}>
+            <MenuItem
+              icon={FolderOpen}
+              close={close}
+              onClick={() => openAtlasUnpack()}
+              title="Select the atlas and its page images; add a Spine JSON or SKEL to cut along mesh outlines."
+            >
               Unpack an atlas into pictures…
             </MenuItem>
             <div className="menu-sep" />

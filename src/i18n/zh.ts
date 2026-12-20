@@ -2420,4 +2420,6 @@ export const ZH: Record<string, string> = {
   'Pictures: {#}': '图片：{}',
   'Warnings: {#}': '警告：{}',
   'Your earlier work is kept in the History window': '之前的工作保留在历史记录窗口中',
+  'Select the atlas and its page images; add a Spine JSON or SKEL to cut along mesh outlines.':
+    '选择图集及其页面图片；添加 Spine JSON 或 SKEL 即可按网格轮廓裁切。',
 };

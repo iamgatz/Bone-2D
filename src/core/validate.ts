@@ -332,11 +332,13 @@ function repairWeights(
   for (let i = 0; i < weights.length; i++) {
     const list = weights[i];
     if (!Array.isArray(list)) return 'invalid weights';
+    // Spine keeps a deform pair for every influence, including a zero-weight one. Removing it here
+    // shifts the deform layout and makes repairDeform discard otherwise valid animation timelines.
     const kept = list.filter(
-      (inf) => Array.isArray(inf) && boneIds.has(inf[0]) && finite(inf[1]) && finite(inf[2]) && finite(inf[3]) && inf[3] > 0,
+      (inf) => Array.isArray(inf) && boneIds.has(inf[0]) && finite(inf[1]) && finite(inf[2]) && finite(inf[3]) && inf[3] >= 0,
     );
     const sum = kept.reduce((s, inf) => s + inf[3], 0);
-    if (kept.length === 0) {
+    if (kept.length === 0 || sum === 0) {
       weights[i] = [[rootId, 0, 0, 1]];
       fixed(`${label}: vertex ${i} had no influences`);
     } else if (kept.length !== list.length || Math.abs(sum - 1) > 1e-6) {

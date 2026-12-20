@@ -7,8 +7,8 @@ export interface ParsedRegion {
   y: number;
   width: number;
   height: number;
-  /** 0, or 90 / 270 when the packer stored the region rotated (then the page rectangle is `height` wide and `width` tall). */
-  rotate: 0 | 90 | 270;
+  /** Stored rotation; at 90 / 270 the page rectangle is `height` wide and `width` tall. */
+  rotate: 0 | 90 | 180 | 270;
   /** Trimmed whitespace: offset of the region inside the original image (measured from its bottom-left) and the original size. */
   offsetX: number;
   offsetY: number;
@@ -90,7 +90,7 @@ export function parseAtlas(text: string): ParsedPage[] {
         break;
       }
       case 'rotate':
-        region.rotate = value === 'true' || value === '90' ? 90 : value === '270' ? 270 : 0;
+        region.rotate = value === 'true' || value === '90' ? 90 : value === '180' ? 180 : value === '270' ? 270 : 0;
         break;
     }
   }
