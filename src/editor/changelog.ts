@@ -14,21 +14,31 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
-    version: '1.7.2',
-    date: '2026-12-19',
+    version: '1.7.3',
+    date: '2026-12-20',
     en: [
       'Atlas import and unpacking support 180-degree rotation. Pick a Spine skeleton alongside the atlas and page images to cut along mesh UV triangles and remove neighboring packed shapes; image dimensions and trim offsets stay intact.',
       'Importing weighted Spine meshes and paths preserves zero-weight influences and their deform keyframes; opening a skeleton no longer drops valid deformation timelines.',
-      'Events (the signals a game catches on a frame, like the events of Spine) are easier to find: the Events section with its plus button is in the tree even in an empty project, and Ctrl+K has New event and Fire the event: name (type "frame event" or "event"). The diamond next to an event in the tree puts it on the timeline at the playhead.',
     ],
     ru: [
       'Импорт и распаковка атласов поддерживают поворот на 180 градусов. Выберите скелет Spine вместе с атласом и изображениями страниц, чтобы вырезать изображения по UV-треугольникам мешей и убрать соседние фрагменты; размеры и отступы обрезки сохраняются.',
       'При импорте взвешенных мешей и путей Spine сохраняются влияния с нулевым весом и связанные ключи деформации: открытие скелета больше не удаляет корректные дорожки деформации.',
-      'События (сигналы, которые игра ловит на кадре, как events в Spine) найти проще: раздел «События» с кнопкой «плюс» есть в дереве даже в пустом проекте, а в Ctrl+K появились «Новое событие» и «Вызвать событие: имя» (можно набрать «frame event» или «event»). Ромб рядом с событием в дереве ставит его на шкалу времени в текущем кадре.',
     ],
     zh: [
       '图集导入和拆分支持 180 度旋转。将 Spine 骨骼与图集及页面图片一起选择，即可按网格的 UV 三角形裁切并移除相邻图块；原始尺寸和裁剪偏移保持不变。',
       '导入 Spine 的加权网格和路径时会保留零权重的骨骼影响及其变形关键帧，打开骨骼文件不再删除有效的变形时间轴。',
+    ],
+  },
+  {
+    version: '1.7.2',
+    date: '2026-12-19',
+    en: [
+      'Events (the signals a game catches on a frame, like the events of Spine) are easier to find: the Events section with its plus button is in the tree even in an empty project, and Ctrl+K has New event and Fire the event: name (type "frame event" or "event"). The diamond next to an event in the tree puts it on the timeline at the playhead.',
+    ],
+    ru: [
+      'События (сигналы, которые игра ловит на кадре, как events в Spine) найти проще: раздел «События» с кнопкой «плюс» есть в дереве даже в пустом проекте, а в Ctrl+K появились «Новое событие» и «Вызвать событие: имя» (можно набрать «frame event» или «event»). Ромб рядом с событием в дереве ставит его на шкалу времени в текущем кадре.',
+    ],
+    zh: [
       '事件（游戏在某一帧捕获的信号，类似 Spine 的 events）更容易找到：即使是空项目，树中也有带加号按钮的“事件”栏；Ctrl+K 里新增“新建事件”和“触发事件：名称”（可输入 frame event 或 event）。树中事件旁的菱形按钮会把它放到时间轴的播放头处。',
     ],
   },
