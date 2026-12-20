@@ -42,6 +42,22 @@ const same = (a: Picture, b: Picture) => a.width === b.width && a.height === b.h
 const sheetOf = (built: { sheets: Picture[] }) => (file: string) => built.sheets[Number(/page(\d+)/.exec(file)![1])];
 
 describe('unpackAtlas', () => {
+  it('undoes a 180 degree rotation and restores trim offsets without swapping dimensions', () => {
+    const data = new Uint8ClampedArray(6 * 5 * 4);
+    // Upright pixels are 1,2,3 / 4,5,6. The page holds 6,5,4 / 3,2,1.
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) data.set([6 - y * 3 - x, 20, 30, 128], ((y + 1) * 6 + x + 2) * 4);
+    const text = 'page.png\nsize:6,5\nr\nbounds:2,1,3,2\nrotate:180\noffsets:1,2,5,6\n';
+    const out = unpackAtlas(text, () => ({ width: 6, height: 5, data })).pictures[0].picture;
+    expect([out.width, out.height]).toEqual([5, 6]);
+    for (let y = 0; y < 6; y++)
+      for (let x = 0; x < 5; x++) {
+        const inside = x >= 1 && x < 4 && y >= 2 && y < 4;
+        expect([...out.data.slice((y * 5 + x) * 4, (y * 5 + x + 1) * 4)]).toEqual(
+          inside ? [1 + (y - 2) * 3 + x - 1, 20, 30, 128] : [0, 0, 0, 0],
+        );
+      }
+  });
+
   const pictures = { a: pic(1, 20, 12, 3), b: pic(2, 9, 30, 0), 'parts/c': pic(3, 40, 7, 2), d: pic(4, 25, 25, 5) };
 
   for (const trim of [false, true]) {

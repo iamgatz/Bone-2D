@@ -9,8 +9,8 @@ import { displayPaths, dragonAtlas, importDragonBones, isDragonAtlas, isDragonBo
 import { binaryToJson } from '@/core/import/spineBinary';
 import { importSpineJson } from '@/core/import/spineJson';
 import type { SpineImportResult } from '@/core/import/spineJson';
-import { cutRegion, unpackAtlas, unpremultiplyAlpha } from '@/core/import/unpack';
-import type { Picture } from '@/core/import/unpack';
+import { cutRegion, pictureMeshes, unpackAtlas, unpremultiplyAlpha } from '@/core/import/unpack';
+import type { Picture, PictureMeshes } from '@/core/import/unpack';
 import { migrateProject } from '@/core/model';
 import { addSkeleton, newSkeletonName } from '@/core/skeletons';
 import { repairProject } from '@/core/validate';
@@ -50,7 +50,7 @@ function pictureBlob(pic: Picture): Promise<Blob> {
 const fileNamed = (files: File[], name: string) => files.find((f) => baseName(f.name).toLowerCase() === baseName(name).toLowerCase());
 
 /** The pictures cut out of the pages of an atlas, for the pages that were picked. */
-async function cutPages(pages: ParsedPage[], files: File[], warnings: string[]): Promise<ImageAsset[]> {
+async function cutPages(pages: ParsedPage[], files: File[], warnings: string[], meshes?: PictureMeshes): Promise<ImageAsset[]> {
   const decoded: ImageAsset[] = [];
   for (const page of pages) {
     const pageFile = fileNamed(files, page.file);
@@ -62,7 +62,7 @@ async function cutPages(pages: ParsedPage[], files: File[], warnings: string[]):
     if (page.pma) unpremultiplyAlpha(pixels.data);
     for (const r of page.regions) {
       try {
-        decoded.push(await assets.decode(r.name, await pictureBlob(cutRegion(pixels, r))));
+        decoded.push(await assets.decode(r.name, await pictureBlob(cutRegion(pixels, r, meshes?.get(r.name)))));
       } catch (e) {
         warnings.push(`region "${r.name}" could not be cut out of "${page.file}"`);
         console.warn(e);
@@ -104,7 +104,9 @@ async function readSpine(skeleton: unknown, files: File[], file: string): Promis
   const atlasFile = files.find((f) => /\.atlas$/i.test(f.name));
   const result = importSpineJson(skeleton, stem(file));
   const warnings = [...result.warnings];
-  const decoded = atlasFile ? await cutPages(parseAtlas(await atlasFile.text()), files, warnings) : [];
+  const decoded = atlasFile
+    ? await cutPages(parseAtlas(await atlasFile.text()), files, warnings, pictureMeshes(result.project.skeleton))
+    : [];
   if (!atlasFile && result.project.images.length) warnings.push('no .atlas file was selected: the attachments have no images yet');
   return { result, decoded, warnings };
 }
@@ -188,17 +190,29 @@ async function importSkeletonFiles(files: File[], add = false): Promise<void> {
   );
 }
 
-/** Cuts the pictures out of an .atlas and its pages and adds them to the project's images (with their folders). */
+/** Cuts atlas pictures, optionally masked by a Spine skeleton picked alongside the pages. */
 async function unpackAtlasFiles(files: File[]): Promise<void> {
   const atlasFile = files.find((f) => /\.atlas$/i.test(f.name));
   if (!atlasFile) throw new Error('Select an .atlas file together with its page images');
   const text = await atlasFile.text();
+  const skeletonFile = files.find((f) => /\.(json|skel)$/i.test(f.name));
+  let meshes: PictureMeshes | undefined;
+  const skeletonWarnings: string[] = [];
+  if (skeletonFile) {
+    const skeleton: unknown = /\.skel$/i.test(skeletonFile.name)
+      ? binaryToJson(new Uint8Array(await skeletonFile.arrayBuffer()))
+      : JSON.parse(await skeletonFile.text());
+    const result = importSpineJson(skeleton, stem(skeletonFile.name));
+    meshes = pictureMeshes(result.project.skeleton);
+    skeletonWarnings.push(...result.warnings);
+  }
   const pageOf = new Map<string, Picture>();
   for (const page of parseAtlas(text)) {
     const file = files.find((f) => baseName(f.name).toLowerCase() === baseName(page.file).toLowerCase());
     if (file) pageOf.set(page.file, await pagePixels(file));
   }
-  const { pictures, warnings } = unpackAtlas(text, (file) => pageOf.get(file) ?? null);
+  const { pictures, warnings } = unpackAtlas(text, (file) => pageOf.get(file) ?? null, { meshes });
+  warnings.push(...skeletonWarnings);
   if (!pictures.length) throw new Error('No pictures could be cut out: select the page images together with the .atlas');
   const blobs: File[] = [];
   for (const p of pictures) blobs.push(new File([await pictureBlob(p.picture)], `${baseName(p.name)}.png`, { type: 'image/png' }));
@@ -234,5 +248,5 @@ export function openSpineImport(add = false) {
 }
 
 export function openAtlasUnpack() {
-  pick('.atlas,.png,.jpg,.jpeg,.webp', unpackAtlasFiles, 'Could not unpack');
+  pick('.json,.skel,.atlas,.png,.jpg,.jpeg,.webp', unpackAtlasFiles, 'Could not unpack');
 }
